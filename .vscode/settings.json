@@ -1,3 +1,4 @@
 {
-  "cSpell.words": ["plantly"]
+  "cSpell.words": ["plantly", "Entypo"],
+  "eslint.workingDirectories": [{ "directory": "plantly", "changeProcessCWD": true }]
 }
