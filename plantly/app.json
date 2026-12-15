@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "taskly",
-    "slug": "taskly",
+    "name": "plantly",
+    "slug": "plantly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
