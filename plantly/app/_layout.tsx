@@ -1,9 +1,61 @@
-import { Stack } from 'expo-router';
+import { Stack } from "expo-router";
+import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
+import { useEffect } from "react";
+import { Platform } from "react-native";
+import * as QuickActions from "expo-quick-actions";
+import { useFonts, Caveat_400Regular } from "@expo-google-fonts/caveat";
+import { useStoresHydrated } from "@/hooks/useStoresHydrated";
+import { configureNotifications } from "@/utils/notifications";
 
-export default function RootLayout() {
+preventAutoHideAsync();
+configureNotifications();
+
+export default function Layout() {
+  const hydrated = useStoresHydrated();
+  const [fontsLoaded, fontError] = useFonts({ Caveat_400Regular });
+  const ready = hydrated && (fontsLoaded || !!fontError);
+
+  useEffect(() => {
+    QuickActions.setItems([
+      {
+        title: "Add a plant",
+        icon: Platform.OS === "ios" ? "symbol:leaf" : "leaf",
+        id: "0",
+        params: { href: "/new" },
+      },
+    ]);
+  }, []);
+
+  useEffect(() => {
+    if (ready) hideAsync();
+  }, [ready]);
+
+  // Keep the splash screen up until saved data has loaded, so returning
+  // users never see a flash of onboarding.
+  if (!ready) return null;
+
   return (
     <Stack>
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="(tabs)"
+        options={{ headerShown: false, animation: "fade" }}
+      />
+      <Stack.Screen
+        name="onboarding"
+        options={{
+          // Not a modal: onboarding is often the first screen in the stack,
+          // and a modal can't be the first screen.
+          headerShown: false,
+          animation: "fade",
+        }}
+      />
+      <Stack.Screen
+        name="new"
+        options={{
+          presentation: "modal",
+          title: "New plant",
+        }}
+      />
     </Stack>
   );
 }
