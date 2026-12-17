@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { ErrorBoundary as ExpoErrorBoundary, Stack } from "expo-router";
 import { hideAsync, preventAutoHideAsync } from "expo-splash-screen";
 import { useEffect } from "react";
 import { Platform } from "react-native";
@@ -7,11 +7,17 @@ import { useFonts, Caveat_400Regular } from "@expo-google-fonts/caveat";
 import { useStoresHydrated } from "@/hooks/useStoresHydrated";
 import { configureNotifications } from "@/utils/notifications";
 import { usePlantStore } from "@/store/plantsStore";
+import { initSentry, Sentry } from "@/utils/sentry";
 
+initSentry();
 preventAutoHideAsync();
 configureNotifications();
 
-export default function Layout() {
+/** Reports errors thrown while rendering a screen, then shows Expo Router's retry screen. */
+export const ErrorBoundary =
+  Sentry.wrapExpoRouterErrorBoundary(ExpoErrorBoundary);
+
+function Layout() {
   const hydrated = useStoresHydrated();
   const [fontsLoaded, fontError] = useFonts({ Caveat_400Regular });
   const ready = hydrated && (fontsLoaded || !!fontError);
@@ -66,3 +72,5 @@ export default function Layout() {
     </Stack>
   );
 }
+
+export default Sentry.wrap(Layout);

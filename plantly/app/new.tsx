@@ -16,6 +16,7 @@ import { PlantlyImage } from "@/components/PlantlyImage";
 import { usePlantStore } from "@/store/plantsStore";
 import { validateWateringFrequency } from "@/utils/watering";
 import { showError } from "@/utils/confirm";
+import { Sentry } from "@/utils/sentry";
 
 export default function NewScreen() {
   const router = useRouter();
@@ -53,6 +54,7 @@ export default function NewScreen() {
       }
     } catch (error) {
       console.error("Failed to add plant", error);
+      Sentry.captureException(error);
       showError("Something went wrong", "Your plant could not be saved.");
       setSaving(false);
     }
