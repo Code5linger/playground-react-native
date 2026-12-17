@@ -6,6 +6,7 @@ import * as QuickActions from "expo-quick-actions";
 import { useFonts, Caveat_400Regular } from "@expo-google-fonts/caveat";
 import { useStoresHydrated } from "@/hooks/useStoresHydrated";
 import { configureNotifications } from "@/utils/notifications";
+import { usePlantStore } from "@/store/plantsStore";
 
 preventAutoHideAsync();
 configureNotifications();
@@ -25,6 +26,12 @@ export default function Layout() {
       },
     ]);
   }, []);
+
+  // Reminders can be lost (app restored or reinstalled, OS limits, missed
+  // updates), so check them against the saved plants on every launch.
+  useEffect(() => {
+    if (hydrated) usePlantStore.getState().syncReminders();
+  }, [hydrated]);
 
   useEffect(() => {
     if (ready) hideAsync();
